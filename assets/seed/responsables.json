@@ -1,0 +1,12 @@
+[
+  { "nombre": "Mauricio Torres",        "nombre_corto": "Mauricio",  "telefono_e164": "51960097823" },
+  { "nombre": "Miguel Becerra",         "nombre_corto": "Miguel",    "telefono_e164": "51978719731" },
+  { "nombre": "Elvis Acedo",            "nombre_corto": "Elvis",     "telefono_e164": "51989653914" },
+  { "nombre": "Jorge Armas",            "nombre_corto": "Jorge",     "telefono_e164": "51979358307" },
+  { "nombre": "Carlos Falla",           "nombre_corto": "Carlos",    "telefono_e164": "51991408553" },
+  { "nombre": "Ana Navarro",            "nombre_corto": "Ana",       "telefono_e164": "51993567002" },
+  { "nombre": "Fiorella Aquino",        "nombre_corto": "Fiorella",  "telefono_e164": "51922093278" },
+  { "nombre": "Melissa Yampufe",        "nombre_corto": "Melissa",   "telefono_e164": "51964743948" },
+  { "nombre": "Johana Santiesteban",    "nombre_corto": "Johana",    "telefono_e164": "51986385025" },
+  { "nombre": "Julio Gálvez",           "nombre_corto": "Julio",     "telefono_e164": "51995801793" }
+]

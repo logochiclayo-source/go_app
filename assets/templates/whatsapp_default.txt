@@ -1,0 +1,6 @@
+Hola {Nombre}, tienes {TotalPendientes} tarea(s) pendientes.
+Resumen: {ConPlazo} con plazo / {SinPlazo} sin plazo.
+
+{Listado}
+
+Por favor, confirma recepción y tu avance. Gracias.

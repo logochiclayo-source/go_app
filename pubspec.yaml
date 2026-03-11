@@ -1,0 +1,59 @@
+name: go
+description: App GO - Gestión de tareas con reportes, WhatsApp/Correo/Teams, voz, adjuntos, alertas y productividad.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Core utilidades
+  crypto: ^3.0.3
+  intl: ^0.19.0
+  path: ^1.9.0
+  path_provider: ^2.1.2
+
+  # Datos locales
+  sqflite: ^2.3.2
+  shared_preferences: ^2.2.2
+  flutter_secure_storage: ^9.0.0
+
+  # Compartir / Lanzar apps (WhatsApp/Correo/Teams)
+  url_launcher: ^6.2.0
+  share_plus: ^10.0.0
+
+  # Autenticación biométrica
+  local_auth: ^2.2.0
+
+  # Excel / PDF
+  syncfusion_flutter_xlsio: ^25.1.38
+  pdf: ^3.10.0
+
+  # Notificaciones locales (alertas) + zona horaria
+  flutter_local_notifications: ^17.0.0
+  timezone: ^0.9.0
+
+  # Voz
+  speech_to_text: ^6.6.0
+
+  # Adjuntos (cámara/galería/documento) + compresión
+  image_picker: ^1.0.7
+  file_picker: ^8.0.0
+  flutter_image_compress: ^2.3.0
+
+  # Gráficas productividad
+  fl_chart: ^0.66.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/seed/
+    - assets/templates/

@@ -1,0 +1,102 @@
+# Usa este workflow: al hacer "Start new build" elige "Build Flutter Android APK (GO)".
+# Si solo ves "Default Workflow", sube este codemagic.yaml a la raíz del repo y haz Rescan.
+workflows:
+  flutter-android:
+    name: Build Flutter Android APK (GO)
+    environment:
+      flutter: 3.19.6
+      java: 17
+    scripts:
+      - name: Buscar proyecto e instalar dependencias
+        script: |
+          set -e
+          echo "=== Contenido del clone ==="
+          ls -la
+          # Si pubspec.yaml está en la raíz, usamos .; si no, buscamos en subcarpetas
+          if [ -f pubspec.yaml ]; then
+            export PROJECT_ROOT="."
+            echo "Proyecto en raíz: $PROJECT_ROOT"
+          elif [ -f go_app/pubspec.yaml ]; then
+            export PROJECT_ROOT="go_app"
+            echo "Proyecto en subcarpeta: $PROJECT_ROOT"
+          else
+            echo "ERROR: No se encontró pubspec.yaml en . ni en go_app/"
+            ls -la
+            exit 1
+          fi
+          cd "$PROJECT_ROOT"
+          echo "$PROJECT_ROOT" > /Users/builder/clone/.codemagic_project_root
+          echo "=== Instalando dependencias en $(pwd) ==="
+          flutter pub get
+
+      - name: Create Android/iOS if missing (org pe.jarmas, project go)
+        script: |
+          cd "$(cat /Users/builder/clone/.codemagic_project_root)"
+          if [ ! -d "android" ]; then
+            flutter create . --org pe.jarmas --project-name go
+          fi
+
+      - name: Force SDK levels
+        script: |
+          cd "$(cat /Users/builder/clone/.codemagic_project_root)"
+          sed -i '' 's/minSdkVersion [0-9][0-9]*/minSdkVersion 26/' android/app/build.gradle 2>/dev/null || true
+          sed -i '' 's/targetSdkVersion [0-9][0-9]*/targetSdkVersion 34/' android/app/build.gradle 2>/dev/null || true
+
+      - name: Override AndroidManifest with permissions and queries
+        script: |
+          cd "$(cat /Users/builder/clone/.codemagic_project_root)"
+          mkdir -p android/app/src/main
+          cat > android/app/src/main/AndroidManifest.xml << 'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pe.jarmas.go">
+            <!-- Permisos mínimos -->
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <uses-permission android:name="android.permission.RECORD_AUDIO" />
+            <!-- image_picker/file_picker usan selectores del sistema en Android 11+, no requieren permisos extra por defecto -->
+
+            <!-- Declaramos WhatsApp normal y Business para Intents directos -->
+            <queries>
+              <package android:name="com.whatsapp" />
+              <package android:name="com.whatsapp.w4b" />
+            </queries>
+
+            <application
+              android:label="GO"
+              android:name="${applicationName}"
+              android:icon="@mipmap/ic_launcher">
+              <activity
+                android:name=".MainActivity"
+                android:exported="true"
+                android:launchMode="singleTop"
+                android:theme="@style/LaunchTheme"
+                android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+                android:hardwareAccelerated="true"
+                android:windowSoftInputMode="adjustResize">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+              <meta-data android:name="flutterEmbedding" android:value="2" />
+            </application>
+          </manifest>
+          EOF
+
+      - name: Format check
+        script: |
+          cd "$(cat /Users/builder/clone/.codemagic_project_root)"
+          dart format --set-exit-if-changed . || true
+
+      - name: Analyze
+        script: |
+          cd "$(cat /Users/builder/clone/.codemagic_project_root)"
+          flutter analyze --no-pub
+
+      - name: Build APK (release)
+        script: |
+          cd "$(cat /Users/builder/clone/.codemagic_project_root)"
+          flutter build apk --release
+
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+      - go_app/build/app/outputs/flutter-apk/app-release.apk
